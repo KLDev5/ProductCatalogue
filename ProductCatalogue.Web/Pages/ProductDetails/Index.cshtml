@@ -1,0 +1,83 @@
+﻿@page
+@model ProductCatalogue.Web.Pages.Products.ProductDetailsModel
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<h2>@Model.Product.Name</h2>
+<p>Price: @Model.Product.Price</p>
+<link rel="stylesheet" href="~/css/product.css" />
+
+<!-- Place Order button -->
+<button type="button" class="btn btn-primary" onclick="openOrderModal()">Place Order</button>
+
+<!-- Modal markup (hidden by default) -->
+
+
+<div id="orderModal" class="pc-modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="orderModalTitle">
+    <div class="pc-modal-dialog" role="document" onclick="event.stopPropagation()">
+        <div class="pc-modal-header">
+            <h3 id="orderModalTitle" style="margin:0;">Place Order for @Model.Product.Name</h3>
+            <button type="button" class="pc-modal-close" aria-label="Close" onclick="closeOrderModal()">×</button>
+        </div>
+
+        <div class="pc-modal-body">
+            <form method="post" asp-page-handler="InsertOrder" id="orderForm">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="ProductId" value="@Model.Product.Id" />
+                <input type="hidden" name="UserId" value="101" />
+                <input type="hidden" name="Status" value="Pending" />
+                <input type="hidden" name="CreatedAt" value="@DateTime.UtcNow.ToString("o")" />
+
+                <div class="pc-form-row">
+                    <label for="Quantity">Quantity</label>
+                    <input id="Quantity" name="Quantity" type="number" min="1" value="1" required />
+                </div>
+
+                <div class="pc-modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeOrderModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    (function () {
+        var modal = document.getElementById('orderModal');
+        var form = document.getElementById('orderForm');
+
+        window.openOrderModal = function () {
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            // focus first input
+            var first = form.querySelector('input, textarea, select');
+            if (first) first.focus();
+        };
+
+        window.closeOrderModal = function () {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            // optional: reset form
+            // form.reset();
+        };
+
+        // Close when clicking overlay
+        modal.addEventListener('click', function () {
+            closeOrderModal();
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeOrderModal();
+            }
+        });
+
+        // Prevent click inside dialog from closing (already handled by stopPropagation on dialog element)
+    })();
+</script>

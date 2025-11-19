@@ -1,0 +1,16 @@
+# .gitignore for C# / .NET Projects
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+*.log
+*.dll
+*.exe
+*.pdb
+.env
+.idea/
+publish/
+
